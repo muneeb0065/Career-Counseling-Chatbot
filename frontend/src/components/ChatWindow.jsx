@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import ReactMarkdown from 'react-markdown';
 import './ChatWindow.css';
 
 export default function ChatWindow({ userName, messages, onUpdateMessages }) {
@@ -9,17 +10,44 @@ export default function ChatWindow({ userName, messages, onUpdateMessages }) {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  function handleSend(text) {
+  async function handleSend(text) {
     if (!text) return;
+
     const newMessages = [...messages, { from: 'user', text }];
-    onUpdateMessages(newMessages);
+    onUpdateMessages(newMessages); 
     setTyping(true);
 
-    setTimeout(() => {
-      const botReply = [...newMessages, { from: 'bot', text: 'This is a rule-based reply.' }];
+    try {
+      const response = await fetch('http://localhost:8000/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          user: userName || 'Guest',
+          message: text,
+          history: messages 
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Backend request failed');
+      }
+
+      const data = await response.json();
+      
+      const botReply = [...newMessages, { from: 'bot', text: data.reply }];
       onUpdateMessages(botReply);
+
+    } catch (error)
+      {
+      console.error('Error fetching reply:', error);
+      const errorReply = [...newMessages, { 
+        from: 'bot', 
+        text: 'Sorry, I ran into an error. Please try again.' 
+      }];
+      onUpdateMessages(errorReply);
+    } finally {
       setTyping(false);
-    }, 800);
+    }
   }
 
   return (
@@ -28,13 +56,18 @@ export default function ChatWindow({ userName, messages, onUpdateMessages }) {
         {messages.map((m, i) => (
           <div key={i} className={`msg-row ${m.from}`}>
             <div className="avatar">
-              {m.from === 'bot' ? '🦉' : userName.charAt(0).toUpperCase()}
+              {/* 1. Replaced user initial with a generic icon */}
+              {m.from === 'bot' ? '🦉' : '👤'}
             </div>
             <div>
+              {/* 2. Conditionally render label ONLY for the bot */}
+            
               <div className="label">
-                {m.from === 'bot' ? 'Chatbot' : userName}
+                {m.from === 'bot' ? 'Chatbot' : 'You'}
               </div>
-              <div className="bubble">{m.text}</div>
+              <div className="bubble">
+                <ReactMarkdown>{m.text}</ReactMarkdown>
+              </div>
             </div>
           </div>
         ))}
@@ -43,7 +76,9 @@ export default function ChatWindow({ userName, messages, onUpdateMessages }) {
             <div className="avatar">🦉</div>
             <div>
               <div className="label">Chatbot</div>
-              <div className="bubble">...</div>
+              <div className="bubble">
+                <ReactMarkdown>...</ReactMarkdown>
+              </div>
             </div>
           </div>
         )}
@@ -54,6 +89,7 @@ export default function ChatWindow({ userName, messages, onUpdateMessages }) {
   );
 }
 
+// This function (from our previous fix) is correct
 function MessageInput({ onSend }) {
   const [text, setText] = useState('');
   function submit(e) {
@@ -69,7 +105,9 @@ function MessageInput({ onSend }) {
         onChange={(e) => setText(e.target.value)}
         placeholder="Type a message..."
       />
-      <button type="submit">Send</button>
+      <button type="submit" title="Send message">
+        <span role="img" aria-label="send">➤</span>
+      </button>
     </form>
   );
 }

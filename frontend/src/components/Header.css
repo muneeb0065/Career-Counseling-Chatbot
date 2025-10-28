@@ -1,28 +1,52 @@
+/* Replace all content in Header.css */
 .header {
-  background: rgba(255, 255, 255, 0.7);
-  padding: 20px;
   display: flex;
   align-items: center;
-  border-bottom: 1px solid rgba(0,0,0,0.1);
-  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-  backdrop-filter: blur(8px);
+  padding: 16px 24px;
+  
+  background-color: var(--sidebar-bg);
+  backdrop-filter: var(--backdrop-blur);
+  -webkit-backdrop-filter: var(--backdrop-blur);
+
+  border-bottom: 1px solid var(--border-color);
+  z-index: 5;
 }
-body.dark .header {
-  background: rgba(0, 0, 0, 0.3);
+
+/* This is the hamburger button in the header */
+.header .sidebar-toggle-btn {
+  background: none;
+  border: none;
+  color: var(--text-color);
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 4px;
+  opacity: 0.7;
+  margin-right: 16px; /* Add space */
 }
+.header .sidebar-toggle-btn:hover {
+  opacity: 1;
+}
+
 .logo {
   display: flex;
   align-items: center;
+  gap: 16px;
 }
-.icon {
-  font-size: 36px;
-  margin-right: 12px;
+.logo .icon { font-size: 2.5rem; }
+.logo h1 {
+  font-size: 1.5rem;
+  margin: 0;
+  font-weight: 600;
 }
 .tagline {
+  font-size: 1rem;
   margin: 0;
-  font-size: 15px;
-  color: #555;
+  color: var(--text-muted);
 }
-body.dark .tagline {
-  color: #cfd9df;
+/* Add this to the end of Header.css */
+.header .sidebar-toggle-btn.hidden {
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.2s, visibility 0.2s, transform 0.2s;
 }

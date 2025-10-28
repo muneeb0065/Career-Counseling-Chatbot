@@ -1,22 +1,26 @@
-# Python
+# Python / Backend
+/backend/venv/
+/backend/.env
 __pycache__/
 *.pyc
-*.pyo
-*.pyd
-.venv/
-env/
-venv/
-firebase-key.json   # IMPORTANT: never push your Firebase Admin key
 
-# Node
-node_modules/
-dist/
-build/
-
-# IDEs
-.vscode/
-.idea/
-
-# OS
+# Node / Frontend
+/frontend/node_modules/
+/frontend/build/
 .DS_Store
-Thumbs.db
+
+# OS / IDE
+.vscode/
+
+# Python / Backend
+/backend/venv/
+/backend/.env
+*.pyc
+
+# --- ADD THIS LINE ---
+/backend/firebase-key.json
+
+# Node / Frontend
+/frontend/node_modules/
+/frontend/build/
+.DS_Store
